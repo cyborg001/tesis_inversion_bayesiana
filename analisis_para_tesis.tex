@@ -1,0 +1,139 @@
+\documentclass[12pt, a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\usepackage{amsmath}
+\usepackage{hyperref}
+
+\geometry{a4paper, margin=1in}
+
+\title{Análisis y Plan de Tesis: \\ Inversión Bayesiana para la Localización de Sismicidad en la República Dominicana}
+\author{Generado por Gemini}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{El Plan: Estructura Sugerida de la Tesis}
+
+Una estructura clásica para una tesis de este tipo sería la siguiente:
+
+\subsection{Capítulo 1: Introducción}
+\begin{itemize}
+    \item \textbf{Planteamiento del Problema:} El objetivo es localizar hipocentros (latitud, longitud, profundidad) de sismos ocurridos en la República Dominicana y su zona de influencia (ej. la Fosa de Puerto Rico, Falla de Enriquillo), utilizando datos de estaciones sismológicas.
+    \item \textbf{Justificación:} La alta actividad sísmica en la República Dominicana, con fallas importantes como la Septentrional o la de Enriquillo-Plantain Garden, hace que la localización precisa de epicentros y la cuantificación de su incertidumbre sea fundamental para la evaluación de amenazas, los estudios de microzonificación sísmica de ciudades como Santo Domingo o Santiago, y para mejorar los modelos tectónicos regionales.
+    \item \textbf{Objetivos:}
+    \begin{itemize}
+        \item \textbf{General:} Desarrollar e implementar un marco de inversión bayesiana para la localización de sismos en la República Dominicana, obteniendo una distribución de probabilidad del hipocentro en lugar de una única estimación puntual.
+        \item \textbf{Específicos:}
+        \begin{enumerate}
+            \item Construir un modelo de tiempo de viaje (modelo directo) que relacione los parámetros del hipocentro con los tiempos de llegada de las ondas sísmicas.
+            \item Aplicar el teorema de Bayes para formular el problema inverso de localización sísmica.
+            \item Implementar un algoritmo MCMC para muestrear la distribución de probabilidad posterior del hipocentro.
+            \item Validar el método con sismos sintéticos y aplicarlo a eventos reales registrados por la red sismológica nacional.
+        \end{enumerate}
+    \end{itemize}
+    \item \textbf{Alcance y Limitaciones:} Define el modelo de velocidad a utilizar (ej. ¿será un modelo 1D por capas, o uno más simple?). Define el área de estudio y el rango de profundidades.
+\end{itemize}
+
+\subsection{Capítulo 2: Marco Teórico}
+\begin{itemize}
+    \item \textbf{Fundamentos de Sismología:} Breve repaso de ondas sísmicas (P, S), modelos de velocidad de la Tierra y el problema de localización sísmica tradicional.
+    \item \textbf{Teorema de Bayes:} Explicación detallada de sus componentes en el contexto de la inferencia:
+    \begin{itemize}
+        \item \textbf{Distribución a Priori (Prior):} Lo que sabes de la localización \textit{antes} de ver los datos (ej. los sismos probablemente ocurren cerca de fallas conocidas y a profundidades corticales).
+        \item \textbf{Función de Verosimilitud (Likelihood):} Cómo tu modelo de tiempo de viaje predice los tiempos de llegada, dada una localización supuesta. Aquí se modela el error de picado de las fases y el error del modelo.
+        \item \textbf{Distribución a Posteriori (Posterior):} El resultado. La probabilidad actualizada de la localización del hipocentro \textit{después} de incorporar los datos. Es lo que quieres calcular.
+        \item \textbf{Evidencia (Evidence):} La probabilidad de los datos. A menudo es computacionalmente intratable, por lo que se usan métodos que la evitan.
+    \end{itemize}
+    \item \textbf{Métodos de Inferencia Bayesiana:}
+    \begin{itemize}
+        \item \textbf{Cadenas de Markov Monte Carlo (MCMC):} El concepto central. Explica que en lugar de calcular el posterior directamente, generarás miles de muestras de él. La densidad de estas muestras representará la distribución de probabilidad del hipocentro.
+        \item \textbf{Algoritmos MCMC:} Describe brevemente algoritmos como Metropolis-Hastings o Muestreo de Gibbs.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Capítulo 3: Metodología}
+\begin{itemize}
+    \item \textbf{Definición del Problema Específico:} Localizar el hipocentro (latitud, longitud, profundidad) y el tiempo origen de un evento sísmico, utilizando los tiempos de llegada de las ondas P y/o S a una red de estaciones sismológicas (ej. las estaciones de la red del Centro Nacional de Sismología de la UASD).
+    \item \textbf{El Modelo Directo (Forward Model):} Formula matemáticamente cómo se generan los datos. La ecuación fundamental es: \texttt{tiempo\_llegada\_i = tiempo\_origen + tiempo\_viaje(hipocentro, estacion\_i)}. El \texttt{tiempo\_viaje} se calcula usando un modelo de velocidad para la región.
+    \item \textbf{Formulación Bayesiana:}
+    \begin{itemize}
+        \item \textbf{Parámetros del modelo:} Las coordenadas del hipocentro y el tiempo origen: \texttt{(lat, lon, prof, t0)}.
+        \item \textbf{Prior:} Define una distribución para los parámetros. (Ej: Uniforme sobre un volumen geográfico que abarque la República Dominicana y un rango de profundidades de 0 a 50 km).
+        \item \textbf{Likelihood:} Define cómo se comparan los tiempos de llegada medidos con los predichos por el modelo directo. Generalmente se asume un ruido Gaussiano en las mediciones.
+    \end{itemize}
+    \item \textbf{Implementación Computacional:} Describe las herramientas que usarás (Python, \texttt{emcee}, \texttt{obspy} para manejar datos sismológicos, etc.).
+\end{itemize}
+
+\subsection{Capítulo 4: Resultados y Discusión}
+\begin{itemize}
+    \item \textbf{Validación con Datos Sintéticos:}
+    \begin{enumerate}
+        \item Elige una ubicación \"verdadera\" para un hipocentro en la región de RD.
+        \item Usa tu modelo directo para generar tiempos de llegada \"perfectos\" a las estaciones reales.
+        \item Añade ruido a esos datos para simular errores de medición.
+        \item Ejecuta tu inversión bayesiana con estos datos ruidosos.
+        \item Muestra los resultados: Mapas de epicentros, histogramas de profundidad y tiempo origen. La \"nube\" de puntos debe centrarse en la ubicación verdadera. Esto prueba que tu código funciona.
+    \end{enumerate}
+    \item \textbf{Análisis de Incertidumbre:} Muestra las elipses de error y las distribuciones de profundidad. Analiza cómo la geometría de la red de estaciones afecta la incertidumbre.
+    \item \textbf{Aplicación a Datos Reales:} Aplica tu método a un sismo real bien registrado en RD y compara tu resultado (y su incertidumbre) con la localización oficial.
+\end{itemize}
+
+\subsection{Capítulo 5: Conclusiones y Trabajo Futuro}
+\begin{itemize}
+    \item \textbf{Resumen de Hallazgos:} Recapitula si cumpliste los objetivos.
+    \item \textbf{Conclusiones Principales:} ¿Qué aprendiste sobre la sismicidad de RD? ¿Qué tan bien funcionó el método?
+    \item \textbf{Trabajo Futuro:} ¿Cómo se podría mejorar? (Ej: usar modelos de velocidad 3D para el Caribe, incorporar formas de onda completas, realizar una inversión conjunta para la estructura de velocidades y la localización de sismos).
+\end{itemize}
+
+\section{Qué Necesitas (Recursos)}
+
+\subsection{Conocimientos Previos}
+\begin{itemize}
+    \item \textbf{Matemáticas:} Cálculo, Álgebra Lineal.
+    \item \textbf{Probabilidad y Estadística:} Fundamentos sólidos.
+    \item \textbf{Programación:} Nivel intermedio en un lenguaje como Python.
+    \item \textbf{(Recomendado) Geofísica/Sismología Básica.}
+\end{itemize}
+
+\subsection{Herramientas de Software (Recomendación: Python)}
+\begin{itemize}
+    \item \textbf{Lenguaje:} \textbf{Python}.
+    \item \textbf{Bibliotecas Esenciales:}
+    \begin{itemize}
+        \item \texttt{numpy}: Para operaciones numéricas.
+        \item \texttt{matplotlib} y \texttt{cartopy}: Para visualizar resultados en mapas.
+        \item \texttt{scipy}: Funciones científicas.
+        \item \texttt{obspy}: Fundamental para leer, procesar y manejar datos sismológicos en formatos estándar (SAC, miniSEED).
+    \end{itemize}
+    \item \textbf{Bibliotecas de Inferencia Bayesiana (elige una para empezar):}
+    \begin{itemize}
+        \item \texttt{emcee}: \textbf{Recomendado para iniciar.}
+        \item \texttt{PyMC} o \texttt{Stan}.
+    \end{itemize}
+\end{itemize}
+
+\section{Cómo Hacerlo (Pasos Concretos)}
+
+\begin{enumerate}
+    \item \textbf{Paso 1: Refuerza la Teoría.}
+    \item \textbf{Paso 2: Elige un Problema Simple.} Localiza un sismo en 2D (lat, lon) con profundidad fija, usando solo 3-4 estaciones.
+    \begin{itemize}
+        \item \textbf{Parámetros:} \texttt{lat}, \texttt{lon}, \texttt{t0}.
+        \item \textbf{Datos:} Tiempos de llegada de onda P (\texttt{tp1}, \texttt{tp2}, \texttt{tp3}, ...) en estaciones conocidas.
+    \end{itemize}
+    \item \textbf{Paso 3: Escribe el Modelo Directo en Python.} Crea una función \texttt{calculate\_travel\_times(params, stations)} que devuelva los tiempos de viaje teóricos.
+    \item \textbf{Paso 4: Implementa la Inversión con \texttt{emcee}.}
+    \begin{itemize}
+        \item Define el \texttt{log\_prior} (límites geográficos de RD).
+        \item Define el \texttt{log\_likelihood} (comparando tiempos observados y teóricos).
+        \item Define el \texttt{log\_posterior}.
+        \item Ejecuta el muestreador.
+    \end{itemize}
+    \item \textbf{Paso 5: Analiza los Resultados.} Plotea las muestras del posterior en un mapa usando \texttt{matplotlib} y \texttt{cartopy}. Dibuja histogramas para la profundidad.
+    \item \textbf{Paso 6: Itera y Escribe.} Expande el modelo a 4 parámetros (lat, lon, prof, t0), usa más estaciones, incorpora ondas S y empieza a escribir la tesis.
+\end{enumerate}
+
+\end{document}
